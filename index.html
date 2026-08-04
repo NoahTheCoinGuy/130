@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Camera Every 10s</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background:#111; color:#eee; }
+    video { border: 2px solid #4caf50; border-radius: 4px; }
+    #shots { display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px; gap:10px; }
+    #shots img { width:200px; height:200px; object-fit:cover; border:1px solid #555; border-radius:4px; }
+    button { margin-top:15px; padding:8px 14px; }
+  </style>
+</head>
+<body>
+  <h1>Camera snapshot every 10 seconds</h1>
+  <p>Click "Start camera" and allow access.</p>
+
+  <video id="video" autoplay playsinline width="480" height="360"></video><br>
+  <button id="startBtn">Start camera</button>
+
+  <div id="shots"></div>
+
+  <canvas id="canvas" width="200" height="200" style="display:none;"></canvas>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const shots = document.getElementById('shots');
+    const startBtn = document.getElementById('startBtn');
+
+    let stream = null;
+    let intervalId = null;
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+
+        if (intervalId) clearInterval(intervalId);
+        intervalId = setInterval(takeSnapshot, 10000); // 10 seconds
+      } catch (err) {
+        alert('Could not access camera: ' + err);
+      }
+    }
+
+    function takeSnapshot() {
+      if (!stream) return;
+
+      // Draw video into a 200x200 canvas
+      ctx.drawImage(video, 0, 0, 200, 200);
+
+      const dataUrl = canvas.toDataURL('image/png');
+
+      const img = document.createElement('img');
+      img.src = dataUrl;
+
+      shots.appendChild(img);
+    }
+
+    startBtn.addEventListener('click', startCamera);
+  </script>
+</body>
+</html>
