@@ -6,8 +6,18 @@
   <style>
     body { font-family: sans-serif; text-align: center; background:#111; color:#eee; }
     video { border: 2px solid #4caf50; border-radius: 4px; }
+
+    /* Only force height, keep aspect ratio */
+    #shots img {
+      height: 200px;
+      width: auto;
+      object-fit: contain;
+      border:1px solid #555;
+      border-radius:4px;
+      background:#000;
+    }
+
     #shots { display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px; gap:10px; }
-    #shots img { width:200px; height:200px; object-fit:cover; border:1px solid #555; border-radius:4px; }
     button { margin-top:15px; padding:8px 14px; }
   </style>
 </head>
@@ -20,7 +30,8 @@
 
   <div id="shots"></div>
 
-  <canvas id="canvas" width="200" height="200" style="display:none;"></canvas>
+  <!-- Canvas stays full resolution so no distortion -->
+  <canvas id="canvas" width="480" height="360" style="display:none;"></canvas>
 
   <script>
     const video = document.getElementById('video');
@@ -47,8 +58,8 @@
     function takeSnapshot() {
       if (!stream) return;
 
-      // Draw video into a 200x200 canvas
-      ctx.drawImage(video, 0, 0, 200, 200);
+      // Draw full-resolution frame (no resizing here)
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const dataUrl = canvas.toDataURL('image/png');
 
